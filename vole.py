@@ -19,5 +19,13 @@ if hatalar:
     for numara in hatalar:
         print(f"Hatalı satır: {numara}")
     raise SystemExit(1)
-
-run_cpu(memory, start_pc=start_pc)
+ilk_bellek = memory.copy()
+ciktilar, durma_mesaji, registers = run_cpu(memory, start_pc=start_pc)
+for satir in ciktilar:
+    print(satir)
+print(durma_mesaji)
+for numara, deger in enumerate(registers):
+    print(f"R{numara:X} = {deger:02X}")
+for adres, ilk_deger in enumerate(ilk_bellek):
+    if memory[adres] != ilk_deger:
+        print(f"Bellek[{adres:02X}] = {memory[adres]:02X}")

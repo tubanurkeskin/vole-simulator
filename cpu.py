@@ -1,10 +1,11 @@
 def run_cpu(memory, start_pc=0):
     registers = [0] * 16   # R0'dan RF'ye 16 yazmaç
     pc = start_pc          # Program sayacı (varsayılan 00)
-    steps=0                
+    steps=0
+    ciktilar = []
     while True:
         if steps>=1000:
-            print(f"Steps limit reached at PC={pc:02x}")
+            durma_mesaji = f"Steps limit reached at PC={pc:02X}"
             break
         steps += 1
         current_pc = pc                     # Durulan adresi raporlamak için
@@ -20,10 +21,10 @@ def run_cpu(memory, start_pc=0):
         xy = ir & 0xFF                      # XY adresi (son 2 basamak)[span_6](start_span)[span_6](end_span)
 
         if opcode == 0xC:                   # HALT: programı durdur[span_7](start_span)[span_7](end_span)
-            print(f"HALT at PC={current_pc:02X}")
+            durma_mesaji = f"HALT at PC={current_pc:02X}"
             break
         elif opcode == 0x0:                 # Geçersiz işlem kodu[span_8](start_span)[span_8](end_span)
-            print(f"INVALID INSTRUCTION at PC={current_pc:02X}")
+            durma_mesaji = f"INVALID INSTRUCTION at PC={current_pc:02X}"
             break
         elif opcode == 0x1:
             registers[r] = memory[xy]
@@ -31,6 +32,18 @@ def run_cpu(memory, start_pc=0):
             registers[r] = xy
         elif opcode == 0x3:
             memory[xy] = registers[r]
+        elif opcode == 0xD:
+            registers[r] = memory[registers[t]]
+        elif opcode == 0xE:
+            memory[registers[t]] = registers[r]
+        elif opcode == 0xF:
+            if t == 0:
+                ciktilar.append(f"{registers[r]:02X}")
+            elif t == 1:
+                deger = registers[r]
+                ciktilar.append(str(deger - 256 if deger >= 128 else deger))
+            elif t == 2:
+                ciktilar.append(chr(registers[r]))   
         elif opcode == 0x4:                 # MOVE: R yazmacını S'ye kopyala[span_9](start_span)[span_9](end_span)
             registers[s] = registers[r]
         elif opcode == 0x7:                 # OR: S | T -> R[span_10](start_span)[span_10](end_span)
@@ -58,7 +71,7 @@ def run_cpu(memory, start_pc=0):
          if registers[r]==registers[0]:
              pc=xy     
 
-
+    return ciktilar, durma_mesaji, registers
 if __name__ == "__main__":
     test_bellek = [0] * 256
     test_bellek[0] = 0xC0
