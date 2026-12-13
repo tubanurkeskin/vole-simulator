@@ -25,6 +25,12 @@ def run_cpu(memory, start_pc=0):
         elif opcode == 0x0:                 # Geçersiz işlem kodu[span_8](start_span)[span_8](end_span)
             print(f"INVALID INSTRUCTION at PC={current_pc:02X}")
             break
+        elif opcode == 0x1:
+            registers[r] = memory[xy]
+        elif opcode == 0x2:
+            registers[r] = xy
+        elif opcode == 0x3:
+            memory[xy] = registers[r]
         elif opcode == 0x4:                 # MOVE: R yazmacını S'ye kopyala[span_9](start_span)[span_9](end_span)
             registers[s] = registers[r]
         elif opcode == 0x7:                 # OR: S | T -> R[span_10](start_span)[span_10](end_span)
