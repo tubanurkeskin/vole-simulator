@@ -1,8 +1,12 @@
 def run_cpu(memory, start_pc=0):
     registers = [0] * 16   # R0'dan RF'ye 16 yazmaç
     pc = start_pc          # Program sayacı (varsayılan 00)
-
+    steps=0                
     while True:
+        if steps>=1000:
+            print(f"Steps limit reached at PC={pc:02x}")
+            break
+        steps += 1
         current_pc = pc                     # Durulan adresi raporlamak için
         byte1 = memory[pc]                  # İlk bayt
         byte2 = memory[(pc + 1) & 0xFF]     # İkinci bayt
@@ -29,6 +33,24 @@ def run_cpu(memory, start_pc=0):
             registers[r] = registers[s] & registers[t]
         elif opcode == 0x9:                 # XOR: S ^ T -> R[span_12](start_span)[span_12](end_span)
             registers[r] = registers[s] ^ registers[t]
+        elif opcode == 0x5:
+            val_s = registers[s]
+            val_t= registers [t]
+            res= (val_s + val_t)& 0xFF
+            registers[r]=res
+            #tasıma overflow kontrolu
+            if ((val_s ^ res)&(val_t ^ res)& 0x80) !=0:
+                print(f"OVERFLOW at PC={current_pc:02X}")
+
+
+        elif opcode == 0xA:   
+            shift= t& 7
+            val= registers[r]
+            registers[r]=((val>>shift)| (val<<(8-shift)))&0xFF    
+
+        elif opcode==0xB:
+         if registers[r]==registers[0]:
+             pc=xy     
 
 
 if __name__ == "__main__":
