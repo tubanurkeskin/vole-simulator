@@ -24,9 +24,9 @@ def main():
         help="Starting hex address in memory (default: 00)",
     )
     parser.add_argument(
-        "--no-trace",
+        "--trace",
         action="store_true",
-        help="Disable step-by-step execution trace",
+        help="Enable step-by-step execution trace",
     )
     parser.add_argument(
         "--max-steps",
@@ -48,7 +48,7 @@ def main():
         memory=mem,
         start_pc=entry_pc,
         max_steps=args.max_steps,
-        trace=not args.no_trace,
+        trace=args.trace,
     )
 
     print("=" * 60)
