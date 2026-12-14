@@ -138,9 +138,9 @@ class CPU:
             val = self.registers[r]
             if y == 1:
                 out_str = f"R{r:X} = {val:02X} (int: {self._to_signed8(val)})"
-            elif y == 2:
-                out_str = f"R{r:X} = {val:02X} (float: {decode_float8(val)})"
             elif y == 3:
+                out_str = f"R{r:X} = {val:02X} (float: {decode_float8(val)})"
+            elif y == 2:
                 ch = chr(val) if 32 <= val <= 126 else "."
                 out_str = f"R{r:X} = {val:02X} (ascii: '{ch}')"
             else:
