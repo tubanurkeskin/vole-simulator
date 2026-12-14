@@ -64,8 +64,9 @@ def main():
 
     exit_code = 0
     try:
+        ilk_bellek = mem.cells.copy()
         cpu.run()
-        print("\n[STATUS] Program halted normally (HALT).")
+        print(f"\nHALT at PC={(cpu.pc - 2) & 0xFF:02X}")
     except FloatOverflowError as e:
         print(f"\n[RUNTIME ERROR] FLOAT OVERFLOW: {e}", file=sys.stderr)
         exit_code = 2
@@ -83,8 +84,11 @@ def main():
     print("VOLE MACHINE SIMULATOR - FINAL STATE")
     print("=" * 60)
     print(cpu.dump_registers())
-    print("\nFinal Memory:")
-    print(mem.dump())
+    print("\nChanged Memory:")
+    for adres, eski_deger in enumerate(ilk_bellek):
+        yeni_deger = mem.cells[adres]
+        if yeni_deger != eski_deger:
+            print(f"Bellek[{adres:02X}] = {yeni_deger:02X}")
     sys.exit(exit_code)
 
 
