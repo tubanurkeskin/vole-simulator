@@ -1,5 +1,7 @@
 import argparse
 import sys
+from contextlib import redirect_stdout
+from io import StringIO
 from memory import Memory, MemoryErrorVole
 from cpu import CPU, InvalidInstructionError, StepLimitExceededError
 from float8 import FloatOverflowError
@@ -51,22 +53,16 @@ def main():
         trace=args.trace,
     )
 
-    print("=" * 60)
-    print("VOLE MACHINE SIMULATOR - INITIAL STATE")
-    print("=" * 60)
-    print(cpu.dump_registers())
-    print("\nInitial Memory:")
-    print(mem.dump())
 
-    print("\n" + "=" * 60)
-    print("EXECUTION TRACE & OUTPUT")
-    print("=" * 60)
 
+
+    iz_ciktisi = StringIO()
     exit_code = 0
     try:
         ilk_bellek = mem.cells.copy()
-        cpu.run()
-        print(f"\nHALT at PC={(cpu.pc - 2) & 0xFF:02X}")
+        with redirect_stdout(iz_ciktisi):
+            cpu.run()
+        durma_mesaji = f"HALT at PC={(cpu.pc - 2) & 0xFF:02X} after {cpu.steps_executed} steps"
     except FloatOverflowError as e:
         print(f"\n[RUNTIME ERROR] FLOAT OVERFLOW: {e}", file=sys.stderr)
         exit_code = 2
@@ -79,16 +75,32 @@ def main():
     except MemoryErrorVole as e:
         print(f"\n[RUNTIME ERROR] MEMORY ERROR: {e}", file=sys.stderr)
         exit_code = 5
+    if cpu.output_buffer:
+        print("OUTPUT:")
+        for deger in cpu.output_buffer:
+            print(f"  {deger}")
 
-    print("\n" + "=" * 60)
-    print("VOLE MACHINE SIMULATOR - FINAL STATE")
-    print("=" * 60)
-    print(cpu.dump_registers())
-    print("\nChanged Memory:")
-    for adres, eski_deger in enumerate(ilk_bellek):
-        yeni_deger = mem.cells[adres]
-        if yeni_deger != eski_deger:
-            print(f"Bellek[{adres:02X}] = {yeni_deger:02X}")
+    if args.trace:
+        print("TRACE:")
+        print(iz_ciktisi.getvalue(), end="")
+
+    print("FINAL STATE:")
+    if exit_code == 0:
+        print(f"  {durma_mesaji}")
+    for baslangic in (0, 8):
+        print("  " + " ".join(
+            f"R{i:X}={cpu.registers[i]:02X}"
+            for i in range(baslangic, baslangic + 8)
+        ))
+
+
+
+    degisenler = [
+        f"[{adres:02X}]={yeni_deger:02X}"
+        for adres, (eski_deger, yeni_deger) in enumerate(zip(ilk_bellek, mem.cells))
+        if yeni_deger != eski_deger
+    ]
+    print("  Changed memory: " + (" ".join(degisenler) or "none"))
     sys.exit(exit_code)
 
 
