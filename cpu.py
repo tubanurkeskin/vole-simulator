@@ -137,16 +137,16 @@ class CPU:
         elif opcode == 0xF:
             val = self.registers[r]
             if y == 1:
-                out_str = f"R{r:X} = {val:02X} (int: {self._to_signed8(val)})"
+                out_str = str(self._to_signed8(val))
             elif y == 3:
-                out_str = f"R{r:X} = {val:02X} (float: {decode_float8(val)})"
+                out_str = str(decode_float8(val))
             elif y == 2:
                 ch = chr(val) if 32 <= val <= 126 else "."
-                out_str = f"R{r:X} = {val:02X} (ascii: '{ch}')"
+                out_str = ch
             else:
-                out_str = f"R{r:X} = {val:02X}"
+                out_str = f"{val:02X}"
             self.output_buffer.append(out_str)
-            print(f"[OUTPUT] {out_str}")
+            
 
         self.steps_executed += 1
 
