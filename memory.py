@@ -33,6 +33,7 @@ class Memory:
 
         current_addr = start_addr
         first_loaded_addr = None
+        errors = []
 
         for line_num, raw_line in enumerate(lines, start=1):
             for comment_char in ("#", ";"):
@@ -52,42 +53,48 @@ class Memory:
                 try:
                     addr = int(addr_str, 16)
                 except ValueError:
-                    raise MemoryErrorVole(f"Line {line_num}: Invalid hex address '{addr_str}'")
+                    errors.append(f"Line {line_num}: Invalid hex address '{addr_str}'")
+                    continue
             elif len(line.split()) == 2:
                 addr_str, instr_str = line.split()
                 try:
                     addr = int(addr_str, 16)
                 except ValueError:
-                    raise MemoryErrorVole(f"Line {line_num}: Invalid hex address '{addr_str}'")
+                    errors.append(f"Line {line_num}: Invalid hex address '{addr_str}'")
+                    continue
 
             instr_clean = instr_str.replace(" ", "")
 
-            if len(instr_clean) != 4:
-                raise MemoryErrorVole(
-                    f"Line {line_num}: Instruction '{instr_str}' must be exactly 4 hex digits (2 bytes)."
+            if len(instr_clean) not in (2, 4):
+                errors.append(
+                    f"Line {line_num}: Instruction '{instr_str}' must be 2 or 4 hex digits."
                 )
+                continue
             try:
                 int(instr_clean, 16)
             except ValueError:
-                raise MemoryErrorVole(
+                errors.append(
                     f"Line {line_num}: Non-hexadecimal characters in instruction '{instr_str}'."
                 )
+                continue
+            byte_count = len(instr_clean) // 2
 
-            if addr < 0 or addr + 1 >= self.size:
-                raise MemoryErrorVole(
+            if addr < 0 or addr + byte_count > self.size:
+                errors.append(
                     f"Line {line_num}: Instruction at {addr:#04x} exceeds 256-byte memory limit."
                 )
-
-            high_byte = int(instr_clean[0:2], 16)
-            low_byte = int(instr_clean[2:4], 16)
-
-            self.write(addr, high_byte)
-            self.write(addr + 1, low_byte)
+                continue
+            for i in range(byte_count):
+                value = int(instr_clean[i * 2:i * 2 + 2], 16)
+                self.write(addr + i, value)
 
             if first_loaded_addr is None:
                 first_loaded_addr = addr
 
-            current_addr = addr + 2
+            current_addr = addr + byte_count
+
+        if errors:
+            raise MemoryErrorVole("\n".join(errors))
 
         return start_addr if first_loaded_addr is None else first_loaded_addr
 
