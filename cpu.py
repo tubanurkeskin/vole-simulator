@@ -1,4 +1,34 @@
-def run_cpu(memory, start_pc=0):
+def _decode_float8(byte_val):
+    sign = -1 if (byte_val & 0x80) else 1
+    exp = ((byte_val >> 4) & 0x07) - 3
+    mant = (byte_val & 0x0F) / 16.0
+    return sign * mant * (2 ** exp)
+
+
+def _encode_float8(val):
+    if val == 0.0:
+        return 0x00
+    sign_bit = 0x80 if val < 0 else 0x00
+    val = abs(val)
+    exp = 0
+    while val >= 1.0 and exp < 4:
+        val /= 2.0
+        exp += 1
+    while val < 0.5 and exp > -3:
+        val *= 2.0
+        exp -= 1
+    mant = int(round(val * 16.0))
+    if mant >= 16:
+        mant >>= 1
+        exp += 1
+    if exp > 4:
+        exp = 4
+        mant = 15
+    elif exp < -3:
+        return 0x00
+    return sign_bit | ((exp + 3) << 4) | (mant & 0x0F)
+
+def run_cpu(memory, start_pc=0, trace=False):
     registers = [0] * 16   # R0'dan RF'ye 16 yazmaç
     pc = start_pc          # Program sayacı (varsayılan 00)
     steps=0
@@ -46,6 +76,10 @@ def run_cpu(memory, start_pc=0):
                 ciktilar.append(chr(registers[r]))   
         elif opcode == 0x4:                 # MOVE: R yazmacını S'ye kopyala[span_9](start_span)[span_9](end_span)
             registers[s] = registers[r]
+        elif opcode == 0x6:
+                     registers[r] = _encode_float8(
+                         _decode_float8(registers[s]) + _decode_float8(registers[t])
+                     )
         elif opcode == 0x7:                 # OR: S | T -> R[span_10](start_span)[span_10](end_span)
             registers[r] = registers[s] | registers[t]
         elif opcode == 0x8:                 # AND: S & T -> R[span_11](start_span)[span_11](end_span)
@@ -60,23 +94,28 @@ def run_cpu(memory, start_pc=0):
             #tasıma overflow kontrolu
             if ((val_s ^ res)&(val_t ^ res)& 0x80) !=0:
                 print(f"OVERFLOW at PC={current_pc:02X}")
-
-
         elif opcode == 0xA:   
             shift= t& 7
             val= registers[r]
             registers[r]=((val>>shift)| (val<<(8-shift)))&0xFF    
+        elif opcode == 0xB:
+            if registers[r] == registers[0]:
+                pc = xy
 
-        elif opcode==0xB:
-         if registers[r]==registers[0]:
-             pc=xy     
+        if trace:
+            reg_str = " ".join(f"R{i:X}:{registers[i]:02X}" for i in range(16))
+            print(f"[TRACE] PC={current_pc:02X} IR={ir:04X} | {reg_str}")
 
     return ciktilar, durma_mesaji, registers
+
 if __name__ == "__main__":
     test_bellek = [0] * 256
     test_bellek[0] = 0xC0
     test_bellek[1] = 0x00
     run_cpu(test_bellek)
+
+
+        
 
 
 
