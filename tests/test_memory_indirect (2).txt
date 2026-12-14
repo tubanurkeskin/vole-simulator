@@ -1,0 +1,9 @@
+# Test 4: Direct and Indirect Memory Operations
+21AB
+2230
+E102
+D402
+3431
+1531
+C000
+

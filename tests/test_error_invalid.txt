@@ -1,0 +1,5 @@
+# Test 6: Invalid Opcode 0x0 Detection
+2105
+0000
+C000
+

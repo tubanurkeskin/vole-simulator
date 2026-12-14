@@ -1,0 +1,9 @@
+# Test 5: Countdown Loop using JUMP (R1 counts down from 3 to 0)
+2000
+2103
+22FF
+B10C
+5112
+B006
+C000
+

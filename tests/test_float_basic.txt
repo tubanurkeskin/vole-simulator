@@ -1,0 +1,8 @@
+# Test 1: Floating-Point Addition (1.25 + 0.75 = 2.0 -> 0x68)
+215A
+224C
+6312
+F302
+3320
+C000
+
